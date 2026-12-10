@@ -1,0 +1,884 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070707">
+  <meta name="description" content="CyberAlfa is an independent security research initiative focused on vulnerability research, exploit analysis, reverse engineering, and responsible security engineering.">
+  <title>CyberAlfa — ALFA Security Research</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>document.documentElement.classList.add('js');</script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #070707;
+      --panel: rgba(17, 14, 13, .72);
+      --panel-strong: rgba(9, 8, 8, .92);
+      --line: rgba(224, 166, 130, .15);
+      --text: #f2eee9;
+      --muted: #b5aaa2;
+      --soft: #82746c;
+      --green: #f0a36d;
+      --green-2: #c85c3c;
+      --mint: #ffd0a8;
+      --mono: "DM Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --sans: "Space Grotesk", Inter, ui-sans-serif, system-ui, sans-serif;
+      --content: 1160px;
+      --scroll: 0;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; background: #030805; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 16% 12%, rgba(52,211,153,.075), transparent 38%),
+        radial-gradient(ellipse at 86% 78%, rgba(6,95,70,.10), transparent 44%),
+        #030805;
+      font-family: var(--sans);
+      overflow-x: hidden;
+      isolation: isolate;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; }
+    ::selection { color: #160c07; background: var(--green); }
+
+    #cyberalfa-3d-background {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+      contain: strict;
+    }
+    .universe-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 50% 45%, transparent 12%, rgba(2, 8, 5, .20) 60%, rgba(1, 4, 3, .78) 100%),
+        linear-gradient(180deg, rgba(3, 9, 6, .38), transparent 32%, rgba(2, 6, 4, .72));
+    }
+    .grain {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+      opacity: .18;
+      background-image: repeating-linear-gradient(0deg, rgba(255,255,255,.018) 0 1px, transparent 1px 4px);
+    }
+    .progress-track { position: fixed; inset: 0 0 auto; z-index: 30; height: 2px; background: rgba(255,255,255,.06); }
+    .progress-bar { height: 100%; width: 100%; transform: scaleX(0); transform-origin: left; background: linear-gradient(90deg, #9f4933, #ffd0a8); box-shadow: 0 0 14px rgba(240,163,109,.7); }
+
+    .site-header {
+      position: fixed;
+      z-index: 20;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(calc(100% - 44px), 1320px);
+      min-height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 22px;
+      padding: 10px 14px 10px 19px;
+      border: 1px solid rgba(226, 173, 139, .14);
+      border-radius: 16px;
+      background: rgba(8, 7, 7, .72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 12px 45px rgba(0,0,0,.18), inset 0 1px rgba(255,228,209,.035);
+    }
+    .brand { display: inline-flex; align-items: center; gap: 11px; min-width: 0; }
+    .brand-mark {
+      display: grid; place-items: center; width: 34px; height: 34px;
+      border: 1px solid rgba(240,163,109,.45); border-radius: 10px;
+      color: var(--green); font: 500 15px var(--mono); letter-spacing: -.09em;
+      box-shadow: 0 0 22px rgba(236,146,91,.12), inset 0 0 14px rgba(236,146,91,.07);
+    }
+    .brand-name { font-size: 13px; letter-spacing: .17em; font-weight: 700; white-space: nowrap; }
+    .brand-name span { color: var(--green); }
+    .nav-links { display: flex; align-items: center; gap: clamp(16px, 2.4vw, 34px); }
+    .nav-links a { color: #c3b1a6; font: 10px var(--mono); letter-spacing: .14em; text-transform: uppercase; transition: color .25s ease; }
+    .nav-links a:hover, .nav-links a:focus-visible { color: var(--green); }
+    .header-cta, .button-primary, .button-ghost {
+      display: inline-flex; align-items: center; justify-content: center; gap: 11px;
+      min-height: 42px; border-radius: 10px; padding: 0 16px;
+      font: 10px var(--mono); letter-spacing: .12em; text-transform: uppercase;
+      transition: transform .25s ease, border-color .25s ease, background .25s ease, box-shadow .25s ease;
+    }
+    .header-cta { color: #031109; background: var(--green); border: 1px solid var(--green); font-weight: 500; }
+    .header-cta:hover, .button-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(236,146,91,.22); }
+    .menu-toggle { display: none; color: var(--text); border: 1px solid var(--line); border-radius: 9px; background: rgba(255,236,224,.025); width: 40px; height: 40px; cursor: pointer; }
+    .menu-toggle svg { width: 18px; height: 18px; }
+
+    main { position: relative; z-index: 2; }
+    footer { position: relative; z-index: 2; }
+    .container { width: min(calc(100% - 48px), var(--content)); margin-inline: auto; }
+    .section { position: relative; min-height: 82vh; display: flex; align-items: center; padding: 130px 0; }
+    .section-inner { width: 100%; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 12px; color: var(--green); font: 10px var(--mono); letter-spacing: .2em; text-transform: uppercase; }
+    .eyebrow::before { content: ""; width: 26px; height: 1px; background: var(--green); box-shadow: 0 0 10px rgba(240,163,109,.6); }
+    .hero { min-height: 100svh; padding-top: 140px; padding-bottom: 80px; overflow: hidden; }
+    .hero-content { position: relative; z-index: 2; max-width: 920px; padding-top: 42px; }
+    .hero-kicker { display: flex; align-items: center; gap: 12px; color: #bca99d; font: 10px var(--mono); letter-spacing: .2em; text-transform: uppercase; }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px var(--green); animation: pulse 2s infinite; }
+    @keyframes pulse { 50% { opacity: .38; box-shadow: 0 0 3px var(--green); } }
+    .hero h1 { margin: 28px 0 0; font-size: clamp(62px, 12vw, 156px); line-height: .83; font-weight: 600; letter-spacing: -.095em; }
+    .hero h1 .outline { color: transparent; -webkit-text-stroke: 1px rgba(245,228,216,.76); text-shadow: 0 0 38px rgba(236,146,91,.08); }
+    .hero h1 .accent { color: var(--green); text-shadow: 0 0 48px rgba(236,146,91,.16); }
+    .hero-subtitle { margin: 29px 0 0; color: #d7c5b9; font-size: clamp(16px, 2vw, 21px); letter-spacing: -.025em; }
+    .hero-copy { max-width: 575px; margin: 13px 0 0; color: var(--muted); font-size: 14px; line-height: 1.85; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+    .button-primary { color: #160c07; background: var(--green); border: 1px solid var(--green); min-height: 49px; padding-inline: 19px; }
+    .button-ghost { color: #e6d8cf; border: 1px solid rgba(225,174,142,.24); background: rgba(15,11,9,.48); min-height: 49px; padding-inline: 19px; }
+    .button-ghost:hover { border-color: rgba(240,163,109,.65); background: rgba(137,65,45,.16); transform: translateY(-2px); }
+    .arrow { font-size: 15px; line-height: 1; }
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 12px 28px; margin-top: 55px; color: #a08f84; font: 9px var(--mono); letter-spacing: .13em; text-transform: uppercase; }
+    .hero-meta span { display: inline-flex; align-items: center; gap: 8px; }
+    .hero-meta span::before { content: ""; width: 4px; height: 4px; border-radius: 50%; background: #e69058; }
+    .scroll-cue { position: absolute; z-index: 2; right: max(24px, calc((100vw - var(--content))/2)); bottom: 43px; display: flex; align-items: center; gap: 12px; color: #ad9b90; font: 9px var(--mono); letter-spacing: .18em; text-transform: uppercase; writing-mode: vertical-rl; }
+    .scroll-cue::after { content: ""; width: 1px; height: 57px; background: linear-gradient(var(--green), transparent); animation: scrollline 1.9s ease-in-out infinite; }
+    @keyframes scrollline { 0%,100% { transform: scaleY(.55); transform-origin: top; opacity: .55; } 50% { transform: scaleY(1); opacity: 1; } }
+    .orbital-label { position: absolute; right: 8%; top: 34%; z-index: 1; width: 210px; height: 210px; border: 1px solid rgba(220,163,128,.12); border-radius: 50%; display: grid; place-items: center; opacity: .68; animation: orbit 26s linear infinite; }
+    .orbital-label::before, .orbital-label::after { content: ""; position: absolute; inset: 15px; border: 1px dashed rgba(220,163,128,.16); border-radius: 50%; }
+    .orbital-label::after { inset: 43px; border-style: solid; border-color: rgba(220,163,128,.1); }
+    .orbital-label span { color: rgba(255,218,190,.72); font: 9px var(--mono); letter-spacing: .2em; }
+    @keyframes orbit { to { transform: rotate(360deg); } }
+
+    .section-divider { position: absolute; left: 0; right: 0; top: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(220,151,111,.24), transparent); }
+    .section-heading { max-width: 780px; margin: 18px 0 0; font-size: clamp(39px, 6vw, 76px); line-height: .99; letter-spacing: -.07em; font-weight: 500; }
+    .section-heading em { color: var(--green); font-style: normal; }
+    .section-lede { max-width: 650px; margin: 23px 0 0; color: var(--muted); font-size: 15px; line-height: 1.9; }
+    .meaning-layout { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(300px, .95fr); gap: clamp(38px, 8vw, 110px); align-items: center; }
+    .meaning-card { position: relative; padding: clamp(26px, 4vw, 44px); border: 1px solid rgba(218,161,126,.19); border-radius: 18px; background: linear-gradient(145deg, rgba(32,25,22,.78), rgba(10,9,9,.68)); box-shadow: 0 25px 90px rgba(0,0,0,.2), inset 0 1px rgba(255,228,209,.045); overflow: hidden; }
+    .meaning-card::before { content: ""; position: absolute; width: 250px; height: 250px; top: -140px; right: -100px; background: #9f4933; filter: blur(100px); opacity: .23; }
+    .meaning-label { position: relative; color: #b7a49a; font: 9px var(--mono); letter-spacing: .18em; text-transform: uppercase; }
+    .meaning-name { position: relative; margin: 19px 0 26px; color: var(--green); font-size: clamp(28px, 3.5vw, 43px); line-height: 1.08; letter-spacing: -.055em; }
+    .letter-row { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; }
+    .letter { min-width: 0; padding: 16px 12px 14px; border: 1px solid rgba(220,163,128,.14); border-radius: 11px; background: rgba(8,6,5,.36); }
+    .letter strong { display: block; color: #ffe4d1; font-size: 34px; line-height: 1; font-weight: 500; letter-spacing: -.08em; }
+    .letter span { display: block; margin-top: 9px; color: #b4a096; font: 9px var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+
+    .philosophy-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 13px; margin-top: 52px; }
+    .principle { min-height: 220px; padding: 25px; border: 1px solid rgba(220,163,128,.14); border-radius: 15px; background: linear-gradient(155deg, rgba(25,19,17,.68), rgba(8,8,8,.62)); transition: transform .35s ease, border-color .35s ease, background .35s ease; }
+    .principle:hover { transform: translateY(-6px); border-color: rgba(240,163,109,.42); background: linear-gradient(155deg, rgba(45,29,23,.75), rgba(8,8,8,.68)); }
+    .principle-index { color: var(--green); font: 10px var(--mono); letter-spacing: .12em; }
+    .principle h3 { margin: 29px 0 10px; font-size: 20px; font-weight: 500; letter-spacing: -.04em; }
+    .principle p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.8; }
+
+    .domains-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 13px; margin-top: 50px; }
+    .domain { position: relative; min-height: 205px; padding: 28px; border: 1px solid rgba(220,163,128,.14); border-radius: 15px; background: rgba(13,11,10,.66); overflow: hidden; transition: border-color .3s ease, transform .3s ease; }
+    .domain:hover { border-color: rgba(240,163,109,.42); transform: translateY(-4px); }
+    .domain::after { content: ""; position: absolute; width: 170px; height: 170px; right: -90px; bottom: -110px; border-radius: 50%; background: rgba(200,101,65,.18); filter: blur(45px); transition: opacity .3s ease; opacity: .45; }
+    .domain:hover::after { opacity: .9; }
+    .domain-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; color: #b9a69b; font: 9px var(--mono); letter-spacing: .15em; text-transform: uppercase; }
+    .domain-icon { width: 32px; height: 32px; display: grid; place-items: center; border: 1px solid rgba(240,163,109,.25); border-radius: 9px; color: var(--green); }
+    .domain-icon svg { width: 16px; height: 16px; }
+    .domain h3 { position: relative; z-index: 1; margin: 27px 0 9px; font-size: clamp(20px, 2.3vw, 27px); font-weight: 500; letter-spacing: -.05em; }
+    .domain p { position: relative; z-index: 1; max-width: 450px; margin: 0; color: var(--muted); font-size: 13px; line-height: 1.8; }
+    .domain-note { margin-top: 17px; color: #8b776d; font: 9px var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+
+    .vision-panel { position: relative; padding: clamp(30px, 6vw, 68px); border: 1px solid rgba(220,163,128,.2); border-radius: 20px; background: linear-gradient(135deg, rgba(28,20,17,.83), rgba(8,8,8,.76)); overflow: hidden; box-shadow: 0 30px 100px rgba(0,0,0,.22); }
+    .vision-panel::before { content: ""; position: absolute; width: 430px; height: 430px; right: -160px; top: -250px; border-radius: 50%; background: rgba(194,93,58,.19); filter: blur(100px); pointer-events: none; }
+    .vision-panel::after { content: "ALFA"; position: absolute; right: -14px; bottom: -70px; color: rgba(255,216,190,.035); font-size: clamp(130px, 25vw, 310px); line-height: 1; font-weight: 700; letter-spacing: -.11em; pointer-events: none; }
+    .vision-panel .section-heading { position: relative; z-index: 1; max-width: 720px; }
+    .vision-panel .section-lede { position: relative; z-index: 1; max-width: 650px; }
+    .vision-foot { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; margin-top: 36px; color: #b8a49a; font: 9px var(--mono); letter-spacing: .13em; text-transform: uppercase; }
+    .vision-foot span { display: inline-flex; align-items: center; gap: 8px; }
+    .vision-foot span::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--green); }
+
+    .closing { min-height: 68vh; padding-bottom: 110px; text-align: center; }
+    .closing .section-inner { display: flex; align-items: center; flex-direction: column; }
+    .closing .section-heading { max-width: 850px; }
+    .closing .section-lede { max-width: 560px; }
+    .closing-mark { width: 76px; height: 76px; margin: 0 auto 28px; display: grid; place-items: center; color: var(--green); border: 1px solid rgba(240,163,109,.42); border-radius: 22px; background: rgba(79,40,27,.2); font: 500 26px var(--mono); letter-spacing: -.12em; box-shadow: 0 0 55px rgba(231,130,77,.13), inset 0 0 24px rgba(231,130,77,.08); }
+    .closing .hero-actions { justify-content: center; }
+    footer { position: relative; padding: 26px 0 33px; border-top: 1px solid rgba(207,150,114,.13); background: rgba(7,6,6,.55); }
+    .footer-inner { display: flex; justify-content: space-between; align-items: center; gap: 18px; color: #8b776d; font: 9px var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+    .footer-inner strong { color: #d9c8bd; font-weight: 500; }
+    .footer-link { color: #c3a99a; transition: color .2s ease; }
+    .footer-link:hover { color: var(--green); }
+
+    .reveal { opacity: 1; transform: none; transition: opacity .8s ease, transform .8s cubic-bezier(.2,.7,.2,1); }
+    html.js .reveal { opacity: 0; transform: translateY(26px); }
+    html.js .reveal.is-visible { opacity: 1; transform: translateY(0); }
+    .delay-1 { transition-delay: .1s; } .delay-2 { transition-delay: .2s; } .delay-3 { transition-delay: .3s; }
+    .scene-chip { position: fixed; z-index: 8; left: 24px; bottom: 23px; display: flex; align-items: center; gap: 10px; color: rgba(198,177,163,.62); font: 9px var(--mono); letter-spacing: .15em; text-transform: uppercase; pointer-events: none; transition: opacity .4s ease; }
+    .scene-chip b { color: rgba(241,169,125,.82); font-weight: 400; }
+    .scene-chip .scene-line { width: 28px; height: 1px; background: rgba(240,163,109,.55); }
+
+
+    /* Laptop and tablet refinement */
+    @media (min-width: 821px) and (max-width: 1100px) {
+      .site-header { width: calc(100% - 34px); gap: 14px; padding-inline: 14px; }
+      .nav-links { gap: 15px; }
+      .nav-links a { font-size: 9px; letter-spacing: .10em; }
+      .header-cta { padding-inline: 12px; font-size: 9px; }
+      .container { width: min(calc(100% - 54px), var(--content)); }
+      .section { padding-block: 112px; }
+      .hero h1 { font-size: clamp(82px, 10.5vw, 132px); }
+    }
+    @media (max-width: 820px) {
+      .site-header { top: 12px; width: calc(100% - 28px); min-height: 58px; padding: 8px 10px 8px 14px; gap: 10px; }
+      .header-cta { display: none; }
+      .menu-toggle { display: grid; place-items: center; }
+      .nav-links {
+        position: absolute; top: calc(100% + 9px); left: 0; right: 0;
+        display: none; flex-direction: column; align-items: stretch; gap: 0;
+        padding: 8px; border: 1px solid rgba(226,173,139,.16); border-radius: 13px;
+        background: rgba(8,7,7,.96); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      }
+      .nav-links.open { display: flex; }
+      .nav-links a { padding: 13px 12px; border-radius: 8px; }
+      .nav-links a:hover { background: rgba(240,163,109,.07); }
+    }
+    @media (max-width: 420px) {
+      .site-header { width: calc(100% - 18px); top: 9px; }
+      .brand { gap: 8px; }
+      .brand-name { font-size: 11px; letter-spacing: .13em; }
+      .container { width: calc(100% - 34px); }
+      .hero h1 { font-size: clamp(48px, 16.5vw, 68px); }
+      .hero-subtitle { font-size: 15px; }
+      .hero-actions a { width: 100%; }
+      .letter-row { gap: 5px; }
+      .letter { padding-inline: 6px; }
+    }
+
+    @media (max-width: 850px) {
+      .orbital-label { right: 4%; top: 20%; width: 150px; height: 150px; opacity: .42; }
+      .meaning-layout { grid-template-columns: 1fr; }
+      .meaning-card { max-width: 650px; }
+      .philosophy-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 680px) {
+      .site-header { top: 10px; width: calc(100% - 20px); min-height: 56px; padding: 8px 9px 8px 13px; border-radius: 13px; }
+      .brand-mark { width: 31px; height: 31px; }
+      .brand-name { font-size: 12px; }
+      .site-header { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+      .container { width: min(calc(100% - 38px), var(--content)); }
+      .section { min-height: auto; padding: 108px 0; }
+      .hero { min-height: 100svh; padding-top: 145px; padding-bottom: 82px; }
+      .hero-content { padding-top: 20px; }
+      .hero h1 { font-size: clamp(58px, 19vw, 100px); }
+      .hero-copy { font-size: 13px; }
+      .hero-meta { margin-top: 38px; gap: 10px 18px; font-size: 8px; }
+      .orbital-label { width: 110px; height: 110px; right: 2%; top: 17%; opacity: .23; }
+      .orbital-label span { font-size: 7px; }
+      .scroll-cue { right: 20px; bottom: 22px; font-size: 8px; }
+      .section-heading { font-size: clamp(38px, 12vw, 62px); }
+      .section-lede { font-size: 13px; }
+      .letter-row { gap: 6px; }
+      .letter { padding: 13px 8px 12px; }
+      .letter strong { font-size: 28px; }
+      .letter span { font-size: 7px; letter-spacing: .04em; }
+      .philosophy-grid, .domains-grid { grid-template-columns: 1fr; margin-top: 34px; }
+      .principle { min-height: 175px; }
+      .principle h3 { margin-top: 20px; }
+      .domain { min-height: 185px; }
+      .vision-panel { border-radius: 15px; }
+      .closing { min-height: 70vh; }
+      .scene-chip { left: 14px; bottom: 12px; font-size: 8px; }
+      .footer-inner { align-items: flex-start; flex-direction: column; font-size: 8px; }
+    }
+    /* Consistent safe gutters: keep all section copy away from viewport edges. */
+    main > .section > .container {
+      width: min(calc(100% - clamp(36px, 8vw, 112px)), var(--content));
+      max-width: var(--content);
+      min-width: 0;
+      margin-left: auto;
+      margin-right: auto;
+      flex: 0 1 auto;
+    }
+    @media (max-width: 680px) {
+      main > .section > .container {
+        width: calc(100% - 36px);
+      }
+    }
+    @media (max-width: 380px) {
+      main > .section > .container {
+        width: calc(100% - 32px);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+      .reveal, html.js .reveal { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="cyberalfa-3d-background" aria-hidden="true"></canvas>
+  <div class="universe-vignette" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="progress-track" aria-hidden="true"><div class="progress-bar" id="progressBar"></div></div>
+
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="CyberAlfa — top">
+      <span class="brand-mark">A.</span>
+      <span class="brand-name">CYBER<span>ALFA</span></span>
+    </a>
+    <nav class="nav-links" id="navigation" aria-label="Main navigation">
+      <a href="#meaning">Meaning</a>
+      <a href="#philosophy">Philosophy</a>
+      <a href="#research">Research</a>
+      <a href="#method">Approach</a>
+      <a href="#vision">Vision</a>
+    </nav>
+    <a class="header-cta" href="#vision">Explore the idea <span class="arrow">↗</span></a>
+    <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="navigation">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+  </header>
+
+  <div class="scene-chip" aria-hidden="true"><span class="scene-line"></span><b id="sceneNumber">01</b><span id="sceneName">The drift</span></div>
+
+  <main id="top">
+    <section class="section hero" data-scene="The foundation">
+      <div class="container section-inner">
+        <div class="hero-content">
+          <div class="hero-kicker"><span class="status-dot"></span> CyberAlfa / Independent Security Research</div>
+          <h1><span class="outline">CYBER</span><br><span class="accent">ALFA.</span></h1>
+          <p class="hero-subtitle">Security begins with understanding.</p>
+          <p class="hero-copy">CyberAlfa is a research-led security initiative built around a straightforward principle: strong security work starts with understanding how digital systems behave. The focus is on examining software beneath its visible interface, identifying weaknesses through careful analysis, and turning reliable findings into knowledge that can help make systems safer. The aim is not to make noise or chase headlines. It is to ask better technical questions, follow the evidence, and do the work responsibly.</p>
+          <div class="hero-actions">
+            <a class="button-primary" href="#meaning">Discover ALFA <span class="arrow">↓</span></a>
+            <a class="button-ghost" href="#research">Research areas <span class="arrow">↗</span></a>
+          </div>
+          <div class="hero-meta">
+            <span>Evidence over assumption</span>
+            <span>Technical depth</span>
+            <span>Responsible research</span>
+          </div>
+        </div>
+      </div>
+      <div class="orbital-label" aria-hidden="true"><span>RESEARCH · ANALYSIS · SECURITY</span></div>
+      <div class="scroll-cue" aria-hidden="true">Scroll to explore</div>
+    </section>
+
+    <section class="section" id="meaning" data-scene="The meaning">
+      <div class="section-divider"></div>
+      <div class="container section-inner meaning-layout">
+        <div class="reveal">
+          <div class="eyebrow">01 / The name</div>
+          <h2 class="section-heading">Four letters.<br><em>A research direction.</em></h2>
+          <p class="section-lede">ALFA is the name CyberAlfa gives to its research focus. It points toward the deeper layers of software: the logic that controls behaviour, the components that keep systems running, and the weaknesses that can appear when those parts do not work as intended. The name is short by design; the work behind it demands patience, technical care, and clear evidence.</p>
+          <p class="section-lede">The expansion below is a CyberAlfa brand definition—not an industry certification or an established technical standard. It gives the name a clear meaning while leaving room for the research itself to grow.</p>
+        </div>
+        <div class="meaning-card reveal delay-1">
+          <div class="meaning-label">The ALFA identity</div>
+          <div class="meaning-name">Advanced Low-level<br>Flaw Analysis</div>
+          <div class="letter-row">
+            <div class="letter"><strong>A</strong><span>Advanced</span></div>
+            <div class="letter"><strong>L</strong><span>Low-level</span></div>
+            <div class="letter"><strong>F</strong><span>Flaw</span></div>
+            <div class="letter"><strong>A</strong><span>Analysis</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="philosophy" data-scene="The principles">
+      <div class="section-divider"></div>
+      <div class="container section-inner">
+        <div class="reveal">
+          <div class="eyebrow">02 / Principles</div>
+          <h2 class="section-heading">Good research is built<br>on <em>discipline.</em></h2>
+          <p class="section-lede">A security finding is only useful when it is understood properly. A suspicious result is not automatically a vulnerability, and a dramatic claim is not a substitute for evidence. CyberAlfa’s approach puts verification, context, and responsible handling ahead of speed or attention. Every conclusion should be explainable, every test should stay within an authorized scope, and every published result should help readers understand the issue rather than simply create alarm.</p>
+        </div>
+        <div class="philosophy-grid">
+          <article class="principle reveal">
+            <div class="principle-index">PRINCIPLE / 01</div>
+            <h3>Evidence before claims</h3>
+            <p>Observations, assumptions, and confirmed results are different things. Research should separate them clearly, check whether a result can be reproduced, and describe its limits. This makes a report more useful to developers, reviewers, and anyone responsible for reducing the risk.</p>
+          </article>
+          <article class="principle reveal delay-1">
+            <div class="principle-index">PRINCIPLE / 02</div>
+            <h3>Understand the cause</h3>
+            <p>The visible error is often only the starting point. Careful analysis looks at the surrounding design, code, configuration, and system behaviour to understand why a weakness exists. Knowing the cause is what makes it possible to recommend a lasting fix instead of a temporary workaround.</p>
+          </article>
+          <article class="principle reveal delay-2">
+            <div class="principle-index">PRINCIPLE / 03</div>
+            <h3>Research responsibly</h3>
+            <p>Security testing belongs within clear permission and agreed boundaries. User data should be protected, service disruption avoided, and sensitive findings handled carefully. When a weakness affects a real product, responsible communication gives its maintainers a fair chance to investigate and address it.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="research" data-scene="Research domains">
+      <div class="section-divider"></div>
+      <div class="container section-inner">
+        <div class="reveal">
+          <div class="eyebrow">03 / Research domains</div>
+          <h2 class="section-heading">Different layers.<br><em>One security discipline.</em></h2>
+          <p class="section-lede">Modern software is made of many connected layers. A weakness may come from application logic, an unsafe implementation, a design decision, or the way components interact. CyberAlfa’s research interests cover several of these layers, with an emphasis on understanding the technical cause and communicating the security impact accurately.</p>
+        </div>
+        <div class="domains-grid">
+          <article class="domain reveal">
+            <div class="domain-top"><span>RESEARCH / 01</span><span class="domain-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5M11 8v6M8 11h6"/></svg></span></div>
+            <h3>Vulnerability Research</h3>
+            <p>Vulnerability research examines how software can behave outside its intended design. It involves reviewing logic and implementation, validating unexpected behaviour in authorized environments, and working out what the issue means for confidentiality, integrity, or availability. A useful finding explains the conditions, impact, and limits of the weakness—and gives maintainers information they can act on.</p>
+            <div class="domain-note">Investigate · Verify · Report</div>
+          </article>
+          <article class="domain reveal delay-1">
+            <div class="domain-top"><span>RESEARCH / 02</span><span class="domain-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 4h14v16H5zM9 8h6M9 12h6M9 16h3"/><path d="m3 7-2 2 2 2M21 13l2 2-2 2"/></svg></span></div>
+            <h3>Exploit Development</h3>
+            <p>Exploit development studies how a software weakness can affect a program or system under specific conditions. In a legitimate research setting, controlled demonstrations help explain severity, confirm whether a theoretical issue is practical, and assess which protections are effective. The purpose here is understanding and risk reduction: testing stays in isolated labs or other explicitly authorized environments, and results are handled with care.</p>
+            <div class="domain-note">Understand · Validate · Improve</div>
+          </article>
+          <article class="domain reveal">
+            <div class="domain-top"><span>RESEARCH / 03</span><span class="domain-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 5h16v14H4zM8 9l-2 3 2 3M16 9l2 3-2 3M13 8l-2 8"/></svg></span></div>
+            <h3>Reverse Engineering</h3>
+            <p>Reverse engineering looks at a program from the outside in to understand how it is structured and how it behaves. Reviewing binaries, components, dependencies, and execution behaviour can reveal design assumptions that are not obvious from the user interface or documentation. Used lawfully and within scope, this work supports software assessment, compatibility research, and deeper security analysis.</p>
+            <div class="domain-note">Inspect · Understand · Document</div>
+          </article>
+          <article class="domain reveal delay-1">
+            <div class="domain-top"><span>RESEARCH / 04</span><span class="domain-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 18V6M4 18h16M7 15l3-4 3 2 5-7"/><circle cx="18" cy="6" r="1.5"/></svg></span></div>
+            <h3>Low-level Analysis</h3>
+            <p>Low-level analysis studies the parts of computing that sit closer to the machine: memory, processes, instruction flow, binary formats, and the relationship between software and operating systems. Understanding these foundations helps explain why certain classes of bugs occur and how platform protections influence their impact. It provides context for both vulnerability research and software engineering.</p>
+            <div class="domain-note">Examine · Trace · Explain</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="method" data-scene="The research process">
+      <div class="section-divider"></div>
+      <div class="container section-inner">
+        <div class="reveal">
+          <div class="eyebrow">04 / The approach</div>
+          <h2 class="section-heading">From a question<br>to a <em>useful finding.</em></h2>
+          <p class="section-lede">A responsible research process is more than discovering something unexpected. It connects the original question to evidence, explains the security relevance, and gives the right people a clear account of what was found. The exact methods depend on the system and the permission granted, but the standard should remain consistent.</p>
+        </div>
+        <div class="philosophy-grid">
+          <article class="principle reveal"><div class="principle-index">STAGE / 01</div><h3>Define the scope</h3><p>Establish what system may be examined, what testing is allowed, and which boundaries must not be crossed. Clear scope protects users, owners, and the integrity of the research.</p></article>
+          <article class="principle reveal delay-1"><div class="principle-index">STAGE / 02</div><h3>Collect evidence</h3><p>Observe system behaviour and record relevant facts. Separate what is directly measured from what is still a hypothesis, and avoid collecting information that is not needed.</p></article>
+          <article class="principle reveal delay-2"><div class="principle-index">STAGE / 03</div><h3>Explain the impact</h3><p>Assess the conditions and practical significance of the result. A clear explanation should describe affected components, realistic limitations, and the security properties at risk.</p></article>
+          <article class="principle reveal"><div class="principle-index">STAGE / 04</div><h3>Communicate responsibly</h3><p>Prepare a careful report for the people able to address the issue. Share enough detail to support remediation while treating sensitive information and users’ safety as priorities.</p></article>
+          <article class="principle reveal delay-1"><div class="principle-index">STANDARD / 01</div><h3>Permission matters</h3><p>Testing is performed only on owned systems, dedicated labs, or systems covered by explicit authorization. Public accessibility is not the same as permission to test.</p></article>
+          <article class="principle reveal delay-2"><div class="principle-index">STANDARD / 02</div><h3>Trust is earned</h3><p>Research quality is judged by accuracy, transparency, restraint, and whether the work helps improve security—not by dramatic language or unsupported claims.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="vision" data-scene="The long view">
+      <div class="section-divider"></div>
+      <div class="container section-inner">
+        <div class="vision-panel reveal">
+          <div class="eyebrow">05 / The long-term vision</div>
+          <h2 class="section-heading">Build the capability.<br><em>Let the work speak.</em></h2>
+          <p class="section-lede">The long-term ambition is to develop CyberAlfa into a focused security research organization and, as the expertise and work mature, a security company trusted for careful analysis and practical security contributions. That is a direction to work toward—not a claim about size, certifications, clients, or achievements today. Credibility has to be earned over time through verifiable research, responsible disclosure, useful technical writing, and standards that remain consistent even when no one is watching.</p>
+          <p class="section-lede">Not every plan belongs in public. The direction can be clear without exposing internal decisions, unfinished research, or work that is not ready to share. What should be public is the standard: understand the system, respect the scope, explain the evidence, and use technical knowledge to improve security.</p>
+          <div class="vision-foot">
+            <span>Independent thinking</span>
+            <span>Evidence-led research</span>
+            <span>Responsible security</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section closing" data-scene="The next chapter">
+      <div class="section-divider"></div>
+      <div class="container section-inner">
+        <div class="closing-mark reveal">A.</div>
+        <div class="eyebrow reveal">CyberAlfa / ALFA security research</div>
+        <h2 class="section-heading reveal delay-1">A stronger digital world<br>starts with <em>better understanding.</em></h2>
+        <p class="section-lede reveal delay-2">CyberAlfa. Research with purpose. Security with responsibility.</p>
+        <div class="hero-actions reveal delay-3">
+          <a class="button-primary" href="https://cyberalfa.netlify.app/">Visit CyberAlfa <span class="arrow">↗</span></a>
+          <a class="button-ghost" href="#top">Back to the beginning <span class="arrow">↑</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span><strong>CYBERALFA</strong> / Independent Security Research</span>
+      <span>ALFA — Advanced Low-level Flaw Analysis</span>
+      <a class="footer-link" href="https://cyberalfa.netlify.app/">cyberalfa.netlify.app ↗</a>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const canvas = document.getElementById('cyberalfa-3d-background');
+      if (!canvas) return;
+
+      const progressBar = document.getElementById('progressBar');
+      const sceneNumber = document.getElementById('sceneNumber');
+      const sceneName = document.getElementById('sceneName');
+      const sections = Array.from(document.querySelectorAll('[data-scene]'));
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const coarsePointer = window.matchMedia('(pointer: coarse)').matches;
+      const clamp01 = value => Math.max(0, Math.min(1, value));
+      const smoothstep = (min, max, value) => {
+        const x = clamp01((value - min) / (max - min));
+        return x * x * (3 - 2 * x);
+      };
+
+      // Smaller particle fields and capped pixel ratios keep the same visual language
+      // without asking phones and tablets to render a desktop-sized scene.
+      function getDeviceProfile() {
+        const width = window.innerWidth;
+        if (width <= 600 || coarsePointer && width <= 700) {
+          return { columns: 30, rows: 22, pixelRatio: 0.90, fps: 20, pointSize: 0.30 };
+        }
+        if (width <= 900 || coarsePointer) {
+          return { columns: 40, rows: 30, pixelRatio: 1.05, fps: 24, pointSize: 0.31 };
+        }
+        if (width <= 1280) {
+          return { columns: 50, rows: 36, pixelRatio: 1.15, fps: 27, pointSize: 0.32 };
+        }
+        return { columns: 60, rows: 44, pixelRatio: 1.25, fps: 30, pointSize: 0.33 };
+      }
+
+      function showFallback() {
+        canvas.style.display = 'none';
+        document.documentElement.classList.add('background-fallback');
+      }
+
+      // Page content and navigation stay functional even if WebGL or the CDN is unavailable.
+      function initPageUI() {
+        const updateProgressBar = () => {
+          const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+          if (progressBar) progressBar.style.transform = `scaleX(${clamp01(window.scrollY / maxScroll)})`;
+        };
+        window.addEventListener('scroll', updateProgressBar, { passive: true });
+        window.addEventListener('resize', updateProgressBar, { passive: true });
+        updateProgressBar();
+
+        if ('IntersectionObserver' in window) {
+          const revealObserver = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                revealObserver.unobserve(entry.target);
+              }
+            });
+          }, { threshold: 0.08, rootMargin: '0px 0px -4% 0px' });
+          document.querySelectorAll('.reveal').forEach(element => revealObserver.observe(element));
+
+          const sceneObserver = new IntersectionObserver(entries => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              const index = sections.indexOf(entry.target);
+              if (index >= 0) {
+                if (sceneNumber) sceneNumber.textContent = String(index + 1).padStart(2, '0');
+                if (sceneName) sceneName.textContent = entry.target.dataset.scene || 'Explore';
+              }
+            }
+          }, { threshold: 0, rootMargin: '-42% 0px -42% 0px' });
+          sections.forEach(section => sceneObserver.observe(section));
+        } else {
+          document.querySelectorAll('.reveal').forEach(element => element.classList.add('is-visible'));
+        }
+
+        const menuToggle = document.getElementById('menuToggle');
+        const navigation = document.getElementById('navigation');
+        if (menuToggle && navigation) {
+          menuToggle.addEventListener('click', () => {
+            const open = navigation.classList.toggle('open');
+            menuToggle.setAttribute('aria-expanded', String(open));
+            menuToggle.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+          });
+          navigation.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
+            navigation.classList.remove('open');
+            menuToggle.setAttribute('aria-expanded', 'false');
+            menuToggle.setAttribute('aria-label', 'Open navigation');
+          }));
+        }
+      }
+
+      function loadThree(onReady) {
+        if (window.THREE) { onReady(); return; }
+        const loader = document.createElement('script');
+        loader.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+        loader.async = true;
+        loader.onload = onReady;
+        loader.onerror = showFallback;
+        document.head.appendChild(loader);
+      }
+
+      function startScene() {
+        if (!window.THREE) { showFallback(); return; }
+
+        const profile = getDeviceProfile();
+        let renderer;
+        try {
+          renderer = new THREE.WebGLRenderer({
+            canvas,
+            antialias: false,
+            alpha: true,
+            depth: true,
+            stencil: false,
+            powerPreference: 'low-power',
+            preserveDrawingBuffer: false
+          });
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, profile.pixelRatio));
+          renderer.setSize(window.innerWidth, window.innerHeight, false);
+          renderer.setClearColor(0x030805, 0);
+        } catch (error) {
+          showFallback();
+          return;
+        }
+
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x030805, 0.0105);
+        const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 180);
+        camera.position.set(0, 5.5, 25);
+
+        // One cached glow texture is shared by all particles.
+        const glowCanvas = document.createElement('canvas');
+        glowCanvas.width = glowCanvas.height = 48;
+        const glowContext = glowCanvas.getContext('2d');
+        const glowGradient = glowContext.createRadialGradient(24, 24, 0, 24, 24, 24);
+        glowGradient.addColorStop(0, 'rgba(255,255,255,1)');
+        glowGradient.addColorStop(0.22, 'rgba(220,255,235,.82)');
+        glowGradient.addColorStop(0.58, 'rgba(52,211,153,.22)');
+        glowGradient.addColorStop(1, 'rgba(0,0,0,0)');
+        glowContext.fillStyle = glowGradient;
+        glowContext.fillRect(0, 0, 48, 48);
+        const glowTexture = new THREE.CanvasTexture(glowCanvas);
+
+        const columns = profile.columns;
+        const rows = profile.rows;
+        const count = columns * rows;
+        const positions = new Float32Array(count * 3);
+        const colors = new Float32Array(count * 3);
+        const galaxy = new Float32Array(count * 3);
+        const galaxyColors = new Float32Array(count * 3);
+        const sphere = new Float32Array(count * 3);
+        const sphereColors = new Float32Array(count * 3);
+        const tunnel = new Float32Array(count * 3);
+        const wave = new Float32Array(count * 3);
+        const waveColors = new Float32Array(count * 3);
+
+        const coreColor = new THREE.Color('#ecfccb');
+        const greenColor = new THREE.Color('#34d399');
+        const deepColor = new THREE.Color('#065f46');
+        const whiteColor = new THREE.Color('#e2e8f0');
+        const tempColor = new THREE.Color();
+
+        for (let i = 0; i < count; i++) {
+          const offset = i * 3;
+          const radius = Math.pow(Math.random(), 1.32) * 14 + 0.25;
+          const branch = (i % 5) / 5 * Math.PI * 2;
+          const spin = radius * 0.64;
+          const spread = (Math.random() - 0.5) * (0.42 + radius * 0.075);
+          galaxy[offset] = Math.cos(branch + spin) * radius + spread;
+          galaxy[offset + 1] = (Math.random() - 0.5) * (1.15 / (1 + radius * 0.18));
+          galaxy[offset + 2] = Math.sin(branch + spin) * radius + (Math.random() - 0.5) * 0.8;
+
+          tempColor.copy(coreColor)
+            .lerp(greenColor, Math.min(1, radius / 9))
+            .lerp(deepColor, Math.max(0, (radius - 8) / 7));
+          galaxyColors[offset] = tempColor.r;
+          galaxyColors[offset + 1] = tempColor.g;
+          galaxyColors[offset + 2] = tempColor.b;
+
+          const theta = Math.random() * Math.PI * 2;
+          const phi = Math.acos(2 * Math.random() - 1);
+          const sphereRadius = 7.2 + Math.random() * 4.5;
+          sphere[offset] = sphereRadius * Math.sin(phi) * Math.cos(theta);
+          sphere[offset + 1] = sphereRadius * Math.sin(phi) * Math.sin(theta);
+          sphere[offset + 2] = sphereRadius * Math.cos(phi);
+
+          tempColor.copy(Math.random() > 0.2 ? whiteColor : greenColor);
+          sphereColors[offset] = tempColor.r;
+          sphereColors[offset + 1] = tempColor.g;
+          sphereColors[offset + 2] = tempColor.b;
+
+          tunnel[offset] = (Math.random() - 0.5) * 44;
+          tunnel[offset + 1] = (Math.random() - 0.5) * 34;
+          tunnel[offset + 2] = (Math.random() - 0.5) * 48;
+
+          const gx = (i % columns) - columns / 2;
+          const gz = Math.floor(i / columns) - rows / 2;
+          wave[offset] = gx * 0.58 + (Math.random() - 0.5) * 0.14;
+          wave[offset + 1] = -3.8;
+          wave[offset + 2] = gz * 0.58 + (Math.random() - 0.5) * 0.14;
+
+          tempColor.copy(Math.random() > 0.16 ? whiteColor : greenColor);
+          waveColors[offset] = tempColor.r;
+          waveColors[offset + 1] = tempColor.g;
+          waveColors[offset + 2] = tempColor.b;
+
+          positions[offset] = galaxy[offset];
+          positions[offset + 1] = galaxy[offset + 1];
+          positions[offset + 2] = galaxy[offset + 2];
+          colors[offset] = galaxyColors[offset];
+          colors[offset + 1] = galaxyColors[offset + 1];
+          colors[offset + 2] = galaxyColors[offset + 2];
+        }
+
+        const geometry = new THREE.BufferGeometry();
+        geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+        // Keep the full morph range inside the frustum as particles form the tunnel.
+        geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0, 0), 80);
+
+        const material = new THREE.PointsMaterial({
+          size: profile.pointSize,
+          map: glowTexture,
+          vertexColors: true,
+          transparent: true,
+          opacity: 0.86,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending
+        });
+        const particles = new THREE.Points(geometry, material);
+        scene.add(particles);
+
+        const coreMaterial = new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0 });
+        const core = new THREE.Mesh(new THREE.SphereGeometry(1.05, 18, 18), coreMaterial);
+        scene.add(core);
+
+        let targetProgress = 0;
+        let smoothProgress = 0;
+        let pointerX = 0;
+        let pointerY = 0;
+        let currentPointerX = 0;
+        let currentPointerY = 0;
+        let frameId = 0;
+        let lastRender = 0;
+        let resizeFrame = 0;
+        const frameInterval = 1000 / profile.fps;
+        const clock = new THREE.Clock();
+
+        function renderScene(elapsed) {
+          const toSphere = reducedMotion ? 0 : smoothstep(0.07, 0.29, smoothProgress);
+          const toTunnel = reducedMotion ? 0 : smoothstep(0.36, 0.55, smoothProgress);
+          const toWave = reducedMotion ? 0 : smoothstep(0.60, 0.78, smoothProgress);
+          const positionArray = geometry.attributes.position.array;
+          const colorArray = geometry.attributes.color.array;
+
+          for (let i = 0; i < count; i++) {
+            const offset = i * 3;
+            let x = galaxy[offset] + (sphere[offset] - galaxy[offset]) * toSphere;
+            let y = galaxy[offset + 1] + (sphere[offset + 1] - galaxy[offset + 1]) * toSphere;
+            let z = galaxy[offset + 2] + (sphere[offset + 2] - galaxy[offset + 2]) * toSphere;
+            x += (tunnel[offset] - x) * toTunnel;
+            y += (tunnel[offset + 1] - y) * toTunnel;
+            z += (tunnel[offset + 2] - z) * toTunnel;
+
+            const waveX = wave[offset];
+            const waveZ = wave[offset + 2];
+            const waveY = wave[offset + 1]
+              + Math.sin(waveX * 0.26 + elapsed * 0.9) * 1.25
+              + Math.cos(waveZ * 0.28 + elapsed * 0.78) * 1.05;
+            positionArray[offset] = x + (waveX - x) * toWave;
+            positionArray[offset + 1] = y + (waveY - y) * toWave;
+            positionArray[offset + 2] = z + (waveZ - z) * toWave;
+
+            const red = galaxyColors[offset] + (sphereColors[offset] - galaxyColors[offset]) * toSphere;
+            const green = galaxyColors[offset + 1] + (sphereColors[offset + 1] - galaxyColors[offset + 1]) * toSphere;
+            const blue = galaxyColors[offset + 2] + (sphereColors[offset + 2] - galaxyColors[offset + 2]) * toSphere;
+            colorArray[offset] = red + (waveColors[offset] - red) * toWave;
+            colorArray[offset + 1] = green + (waveColors[offset + 1] - green) * toWave;
+            colorArray[offset + 2] = blue + (waveColors[offset + 2] - blue) * toWave;
+          }
+
+          geometry.attributes.position.needsUpdate = true;
+          geometry.attributes.color.needsUpdate = true;
+          particles.rotation.y = elapsed * (1 - toWave) * 0.12;
+          particles.rotation.x = 0.24 * (1 - toSphere) * (1 - toWave);
+          coreMaterial.opacity = Math.max(0, Math.sin(smoothstep(0.12, 0.62, smoothProgress) * Math.PI)) * 0.20;
+          core.scale.setScalar(0.82 + toTunnel * 0.82 + Math.sin(elapsed * 2.1) * 0.045);
+
+          if (!reducedMotion) {
+            currentPointerX += (pointerX - currentPointerX) * 0.035;
+            currentPointerY += (pointerY - currentPointerY) * 0.035;
+          }
+          const cameraY = THREE.MathUtils.lerp(5.4, 0.8, toSphere) + toWave * 2.4;
+          const cameraZ = THREE.MathUtils.lerp(25, 21, toSphere) - toTunnel * 5 + toWave * 8;
+          camera.position.x += (currentPointerX * 1.25 - camera.position.x) * 0.025;
+          camera.position.y += (cameraY - currentPointerY * 0.85 - camera.position.y) * 0.035;
+          camera.position.z += (cameraZ - camera.position.z) * 0.035;
+          camera.lookAt(0, toWave * -1.1, 0);
+          renderer.render(scene, camera);
+        }
+
+        function updateScroll() {
+          const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+          targetProgress = clamp01(window.scrollY / maxScroll);
+          if (progressBar) progressBar.style.transform = `scaleX(${targetProgress})`;
+          if (reducedMotion) {
+            smoothProgress = targetProgress;
+            renderScene(0);
+          }
+        }
+
+        function animate(time = 0) {
+          if (document.hidden || reducedMotion) { frameId = 0; return; }
+          frameId = requestAnimationFrame(animate);
+          if (time - lastRender < frameInterval) return;
+          lastRender = time;
+          smoothProgress += (targetProgress - smoothProgress) * 0.055;
+          if (Math.abs(targetProgress - smoothProgress) < 0.0006) smoothProgress = targetProgress;
+          renderScene(clock.getElapsedTime());
+        }
+
+        if (!coarsePointer) {
+          window.addEventListener('pointermove', event => {
+            if (event.pointerType === 'touch') return;
+            pointerX = (event.clientX / Math.max(1, window.innerWidth) - 0.5) * 2;
+            pointerY = (event.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;
+          }, { passive: true });
+        }
+
+        window.addEventListener('scroll', updateScroll, { passive: true });
+        window.addEventListener('resize', () => {
+          if (resizeFrame) cancelAnimationFrame(resizeFrame);
+          resizeFrame = requestAnimationFrame(() => {
+            camera.aspect = window.innerWidth / Math.max(1, window.innerHeight);
+            camera.updateProjectionMatrix();
+            const nextProfile = getDeviceProfile();
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, nextProfile.pixelRatio));
+            renderer.setSize(window.innerWidth, window.innerHeight, false);
+            resizeFrame = 0;
+            updateScroll();
+          });
+        }, { passive: true });
+
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) {
+            if (frameId) cancelAnimationFrame(frameId);
+            frameId = 0;
+          } else if (!reducedMotion) {
+            updateScroll();
+            lastRender = 0;
+            if (!frameId) frameId = requestAnimationFrame(animate);
+          } else {
+            updateScroll();
+          }
+        });
+
+        updateScroll();
+        renderScene(0);
+        if (!reducedMotion && !document.hidden) frameId = requestAnimationFrame(animate);
+      }
+
+      initPageUI();
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => loadThree(startScene), { once: true });
+      } else {
+        loadThree(startScene);
+      }
+    })();
+  </script>
+</body>
+</html>
